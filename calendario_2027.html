@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Calendario Académico 2027</title>
+<meta name="claude:search" content="Calendario académico 2027 interactivo con vistas para estudiante y profesor. Se elige el perfil y el periodo (semestres, cuatrimestres y cuatrimestres especiales de Centros Tutoriales) y se consulta un cronograma, una vista mensual y una agenda con las fechas de inicio y cierre de cada proceso. Diseño en azul y amarillo con barras de colores por tipo de proceso.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
@@ -204,6 +205,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .nxMeta{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
 .nxMeta i{width:8px;height:8px;border-radius:50%;background:var(--cc)}
 .nxRange{font-size:12px;color:var(--muted)}
+.perCard .code.ce{font-size:26px;background:var(--navy);color:var(--yellow);border:5px solid var(--yellow)}
+.aplica h3{font-size:19px;font-weight:800}
+.apSub{margin:4px 0 12px;font-size:14px;color:var(--muted)}
+.apGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.apCard{border:1px solid var(--line);border-top:4px solid var(--yellow);border-radius:10px;padding:10px 12px}
+.apCard b{font-size:14px;font-weight:800}
+.apCard ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.apCard li{display:flex;flex-direction:column;font-size:13px;line-height:1.3}
+.apCard li small{font-size:11px;color:var(--faint)}
 .tool{display:flex;flex-direction:column;gap:14px}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .views{display:flex;gap:4px;background:var(--navy);padding:5px;border-radius:99px}
@@ -332,7 +342,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 }
 @media (prefers-reduced-motion:reduce){.roleCard,.perCard{transition:none}}
 </style>
-<style>body{margin:0}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
 </head>
 <body>
 
@@ -363,10 +373,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <div class="stepHead">
       <span class="whoChip" id="perWho"></span>
       <h2>Elige tu <em>periodo</em></h2>
-      <p class="hintNavy">Los programas semestrales usan S1 y S2. Los programas cuatrimestrales usan Q1, Q2 y Q3. Si no sabes cuál es el tuyo, revisa tu programa o consulta con Registro Académico.</p>
+      <p class="hintNavy">Los programas semestrales usan S1 y S2. Los programas cuatrimestrales usan Q1, Q2 y Q3. Algunos programas de los Centros Tutoriales usan el calendario especial Q1E, Q2E y Q3E. Si no sabes cuál es el tuyo, revisa tu programa o consulta con Registro Académico.</p>
     </div>
     <div class="perGroup"><h3>Semestres</h3><div class="perGrid two" id="gridS"></div></div>
     <div class="perGroup"><h3>Cuatrimestres</h3><div class="perGrid three" id="gridQ"></div></div>
+    <div class="perGroup"><h3>Cuatrimestres especiales · Centros Tutoriales</h3><p class="hintNavy" id="apHint"></p><div class="perGrid three" id="gridE"></div></div>
   </div>
 </section>
 
@@ -389,6 +400,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <div class="panel foryou" id="foryou"></div>
     </section>
     <section class="nextBand" id="nextBand"></section>
+    <section class="panel aplica" id="aplica" hidden></section>
     <section class="tool">
       <div class="toolbar">
         <div class="views" role="tablist" aria-label="Vista">
@@ -471,7 +483,7 @@ const PER = [
  {id:"s1",code:"S1",grp:"S",tipo:"Semestre",name:"Primer semestre 2027",rx:"Semana Santa",ev:{
   pa:["09/02/2027","05/06/2027"],pa1:["09/02/2027","10/04/2027"],pa2:["12/04/2027","05/06/2027"],
   web:["29/09/2026","20/02/2027"],pp1:["23/11/2026","21/12/2026"],pp2:["22/12/2026","05/01/2027"],mo:["06/01/2027","20/01/2027"],mx:["21/01/2027","08/02/2027"],mt:["09/02/2027","17/02/2027"],
-  sol:["12/10/2026","06/02/2027"],rap:["12/10/2026","27/03/2027"],cad:["25/11/2026","08/02/2027"],inA:["17/11/2026","19/12/2026"],ins:["06/01/2027","20/02/2027"],
+  sol:["12/10/2026","06/02/2027"],rap:["12/10/2026","27/03/2027"],cad:["25/11/2026","08/02/2027"],inA:["17/11/2026","19/12/2026"],ins:["06/01/2027","26/02/2027"],
   can16:["08/02/2027","03/04/2027"],can8a:["08/02/2027","27/02/2027"],can8b:["08/04/2027","30/04/2027"],canP:["01/02/2027","22/05/2027"],
   n16a:["14/03/2027","21/03/2027"],n16b:["02/05/2027","09/05/2027"],n16c:["30/05/2027","05/06/2027"],
   m1a:["21/02/2027","25/02/2027"],m1b:["15/03/2027","20/03/2027"],m1c:["10/04/2027","13/04/2027"],
@@ -497,7 +509,7 @@ const PER = [
  {id:"q1",code:"Q1",grp:"Q",tipo:"Cuatrimestre",name:"Primer cuatrimestre 2027",rx:"Semana Santa",ev:{
   pa:["12/01/2027","08/05/2027"],pa1:["12/01/2027","06/03/2027"],pa2:["08/03/2027","08/05/2027"],
   web:["29/09/2026","09/01/2027"],pp1:["23/11/2026","13/12/2026"],pp2:["14/12/2026","28/12/2026"],mo:["29/12/2026","12/01/2027"],mx:["13/01/2027","18/01/2027"],mt:["19/01/2027","09/02/2027"],
-  sol:["02/11/2026","31/01/2027"],rap:["02/10/2026","31/01/2027"],cad:["28/10/2026","11/01/2027"],ins:["14/12/2026","09/01/2027"],
+  sol:["02/11/2026","31/01/2027"],rap:["02/10/2026","31/01/2027"],cad:["28/10/2026","11/01/2027"],ins:["14/12/2026","23/01/2027"],
   can16:["12/01/2027","07/03/2027"],can8a:["12/01/2027","07/02/2027"],can8b:["08/03/2027","04/04/2027"],canP:["12/01/2027","25/04/2027"],
   plan:["14/12/2026","29/01/2027"],
   n16a:["23/02/2027","25/02/2027"],n16b:["29/03/2027","02/04/2027"],n16c:["04/05/2027","07/05/2027"],
@@ -509,7 +521,7 @@ const PER = [
  {id:"q2",code:"Q2",grp:"Q",tipo:"Cuatrimestre",name:"Segundo cuatrimestre 2027",rx:"Semana de receso",ev:{
   pa:["11/05/2027","29/08/2027"],pa1:["11/05/2027","04/07/2027"],pa2:["06/07/2027","29/08/2027"],
   web:["08/02/2027","23/05/2027"],pp:["10/03/2027","01/04/2027"],mo:["02/04/2027","27/04/2027"],mx:["28/04/2027","18/05/2027"],mt:["19/05/2027","27/05/2027"],
-  sol:["08/02/2027","23/05/2027"],rap:["08/02/2027","23/05/2027"],cad:["24/02/2027","10/05/2027"],ins:["19/04/2027","08/05/2027"],
+  sol:["08/02/2027","23/05/2027"],rap:["08/02/2027","23/05/2027"],cad:["24/02/2027","10/05/2027"],ins:["19/04/2027","14/06/2027"],
   can16:["11/05/2027","04/07/2027"],can8a:["11/05/2027","06/06/2027"],can8b:["08/06/2027","04/07/2027"],canP:["11/05/2027","14/08/2027"],
   plan:["12/04/2027","29/05/2027"],
   n16a:["18/06/2027","23/06/2027"],n16b:["17/07/2027","22/07/2027"],n16c:["23/08/2027","26/08/2027"],
@@ -521,7 +533,7 @@ const PER = [
  {id:"q3",code:"Q3",grp:"Q",tipo:"Cuatrimestre",name:"Tercer cuatrimestre 2027",rx:"Semana de receso",ev:{
   pa:["30/08/2027","19/12/2027"],pa1:["30/08/2027","24/10/2027"],pa2:["25/10/2027","19/12/2027"],
   web:["08/06/2027","12/09/2027"],pp:["05/07/2027","22/07/2027"],mo:["23/07/2027","23/08/2027"],mx:["24/08/2027","07/09/2027"],mt:["08/09/2027","16/09/2027"],
-  sol:["08/06/2027","30/09/2027"],rap:["08/06/2027","30/09/2027"],cad:["15/06/2027","29/08/2027"],ins:["08/06/2027","28/08/2027"],
+  sol:["08/06/2027","30/09/2027"],rap:["08/06/2027","30/09/2027"],cad:["15/06/2027","29/08/2027"],ins:["08/06/2027","21/09/2027"],
   can16:["30/08/2027","24/10/2027"],can8a:["30/08/2027","26/09/2027"],can8b:["27/09/2027","06/11/2027"],canP:["30/08/2027","04/12/2027"],
   plan:["02/08/2027","10/08/2027"],
   n16a:["02/10/2027","06/10/2027"],n16b:["06/11/2027","10/11/2027"],n16c:["11/12/2027","16/12/2027"],
@@ -529,8 +541,13 @@ const PER = [
   m2a:["06/11/2027","10/11/2027"],m2b:["27/11/2027","02/12/2027"],m2c:["11/12/2027","16/12/2027"],
   ev:["22/11/2027","05/12/2027"],sp:null,
   rol:["22/12/2027","22/12/2027"],capp:["27/12/2027","17/01/2028"],nov:["30/12/2027","17/06/2028"]},
-  flags:{canP:"La cancelación de periodo cierra (16/10/2027) antes que la cancelación de cursos del segundo momento (06/11/2027). Conviene confirmarlo."}}
+  flags:{canP:"La cancelación de periodo cierra (16/10/2027) antes que la cancelación de cursos del segundo momento (06/11/2027). Conviene confirmarlo."}},
+ {"id": "e1", "code": "Q1E", "grp": "E", "tipo": "Cuatrimestre especial · Centros Tutoriales", "name": "Primer cuatrimestre especial 2027", "rx": "Semana de receso", "ev": {"pa": ["20/01/2027", "10/05/2027"], "pa1": ["20/01/2027", "16/03/2027"], "pa2": ["17/03/2027", "10/05/2027"], "web": ["12/10/2026", "17/01/2027"], "mo": ["06/01/2027", "20/01/2027"], "mx": ["21/01/2027", "26/01/2027"], "mt": ["27/01/2027", "18/02/2027"], "rap": ["15/10/2026", "09/02/2027"], "ins": ["27/12/2026", "31/01/2027"], "can16": ["20/01/2027", "16/03/2027"], "can8a": ["20/01/2027", "16/02/2027"], "can8b": ["17/03/2027", "07/04/2027"], "canP": ["20/01/2027", "27/04/2027"], "n16a": ["05/03/2027", "07/03/2027"], "n16b": ["01/04/2027", "05/04/2027"], "n16c": ["06/05/2027", "09/05/2027"], "m1a": ["10/02/2027", "13/02/2027"], "m1b": ["04/03/2027", "07/03/2027"], "m1c": ["18/03/2027", "20/03/2027"], "m2a": ["02/04/2027", "04/04/2027"], "m2b": ["21/04/2027", "24/04/2027"], "m2c": ["05/05/2027", "08/05/2027"], "ev": ["12/04/2027", "29/04/2027"], "sp": null, "nov": ["21/05/2027", "08/09/2027"], "rol": ["11/05/2027", "11/05/2027"], "capp": ["12/05/2027", "06/06/2027"]}, "flags": {}},
+ {"id": "e2", "code": "Q2E", "grp": "E", "tipo": "Cuatrimestre especial · Centros Tutoriales", "name": "Segundo cuatrimestre especial 2027", "rx": "Semana de receso", "ev": {"pa": ["11/05/2027", "29/08/2027"], "pa1": ["11/05/2027", "04/07/2027"], "pa2": ["05/07/2027", "29/08/2027"], "pp": ["11/03/2027", "02/04/2027"], "mo": ["03/04/2027", "27/04/2027"], "mx": ["28/04/2027", "18/05/2027"], "mt": ["19/05/2027", "27/05/2027"], "sol": ["09/02/2027", "23/05/2027"], "rap": ["09/02/2027", "23/05/2027"], "cad": ["25/02/2027", "10/05/2027"], "ins": ["19/04/2027", "15/06/2027"], "can16": ["11/05/2027", "05/07/2027"], "can8a": ["11/05/2027", "06/06/2027"], "can8b": ["09/06/2027", "05/07/2027"], "canP": ["11/05/2027", "14/08/2027"], "n16a": ["19/06/2027", "24/06/2027"], "n16b": ["17/07/2027", "22/07/2027"], "n16c": ["23/08/2027", "26/08/2027"], "m1a": ["24/05/2027", "27/05/2027"], "m1b": ["15/06/2027", "18/06/2027"], "m1c": ["29/06/2027", "03/07/2027"], "m2a": ["17/07/2027", "23/07/2027"], "m2b": ["09/08/2027", "12/08/2027"], "m2c": ["23/08/2027", "26/08/2027"], "plan": ["13/04/2027", "29/05/2027"], "ev": ["02/08/2027", "15/08/2027"], "sp": null, "nov": ["09/09/2027", "05/01/2028"], "rol": ["06/09/2027", "06/09/2027"], "capp": ["08/09/2027", "03/10/2027"]}, "flags": {}},
+ {"id": "e3", "code": "Q3E", "grp": "E", "tipo": "Cuatrimestre especial · Centros Tutoriales", "name": "Tercer cuatrimestre especial 2027", "rx": "Semana de receso", "ev": {"pa": ["30/08/2027", "17/12/2027"], "pa1": ["30/08/2027", "23/10/2027"], "pa2": ["24/10/2027", "17/12/2027"], "web": ["09/06/2027", "12/09/2027"], "pp": ["06/07/2027", "23/07/2027"], "mo": ["24/07/2027", "23/08/2027"], "mx": ["24/08/2027", "07/09/2027"], "mt": ["08/09/2027", "16/09/2027"], "sol": ["09/06/2027", "29/09/2027"], "rap": ["09/06/2027", "29/09/2027"], "cad": ["16/06/2027", "29/08/2027"], "ins": ["09/06/2027", "21/09/2027"], "can16": ["30/08/2027", "23/10/2027"], "can8a": ["30/08/2027", "26/09/2027"], "can8b": ["27/09/2027", "05/11/2027"], "canP": ["30/08/2027", "02/12/2027"], "n16a": ["01/10/2027", "05/10/2027"], "n16b": ["05/11/2027", "09/11/2027"], "n16c": ["09/12/2027", "14/12/2027"], "m1a": ["11/09/2027", "15/09/2027"], "m1b": ["01/10/2027", "05/10/2027"], "m1c": ["15/10/2027", "20/10/2027"], "m2a": ["05/11/2027", "09/11/2027"], "m2b": ["25/11/2027", "30/11/2027"], "m2c": ["09/12/2027", "14/12/2027"], "plan": ["02/08/2027", "10/08/2027"], "ev": ["20/11/2027", "03/12/2027"], "sp": null, "nov": ["06/01/2028", "26/04/2028"], "rol": ["22/12/2027", "22/12/2027"], "capp": ["27/12/2027", "17/01/2028"]}, "flags": {}}
 ];
+/* Centros Tutoriales y programas a los que aplica el calendario especial */
+const APLICA_E = {"CT Facatativá": [["ASS1D-117887", "Admón. seguridad salud trabajo"], ["RPRAEM220251", "Administración de empresas distancia"], ["EGTRD-110466", "Esp en gestión tributaria"], ["ISUDD-110700", "Ingeniería de sistemas"], ["ZIPLEI120241", "Lic. educación infantil"]], "CT Funza": [["ASS1D-117887", "Admón. seguridad salud trabajo"]], "CT Fusagasugá": [["ISUDD-110700", "Ingeniería de sistemas"], ["ASS1D-117887", "Admón. seguridad salud trabajo"]], "CT La Mesa": [["ASS1D-117887", "Admón. seguridad salud trabajo"], ["ISUDD-110700", "Ingeniería de sistemas"]], "CT Ubaté": [["ASS1D-117887", "Admón. seguridad salud trabajo"]], "CT Villeta": [["RPRAEM220251", "Administración de empresas distancia"], ["EGTRD-110466", "Esp en gestión tributaria"], ["ISUDD-110700", "Ingeniería de sistemas"], ["ZIPLEI120241", "Lic. educación infantil"]]};
 
 const D = s => { const [d,m,y]=s.split("/").map(Number); return Math.round(Date.UTC(y,m-1,d)/864e5); };
 const toDate = n => new Date(n*864e5);
@@ -596,7 +613,7 @@ function go(screen,opts={}){
 }
 function parseHash(){
   const h=(location.hash||"").replace("#","");
-  const m=h.match(/^(e|p)(?:-(s1|s2|q1|q2|q3))?$/);
+  const m=h.match(/^(e|p)(?:-(s1|s2|q1|q2|q3|e1|e2|e3))?$/);
   if(m){ S.role=m[1]; if(m[2]){ S.per=m[2]; S.screen="cal"; } else S.screen="per"; }
   else S.screen="role";
 }
@@ -620,8 +637,8 @@ function perCard(p){
   const open=its.filter(i=>S.ref>=i.s&&S.ref<=i.f&&!["pa","pa1","pa2"].includes(i.k)).length;
   const y0=D("01/01/2027"), y1=D("31/12/2027"), X=n=>Math.max(0,Math.min(100,(n-y0)/(y1-y0)*100));
   const now=(S.ref>=y0&&S.ref<=y1)?`<b style="left:${X(S.ref)}%"></b>`:"";
-  return `<button class="perCard ${p.grp==="Q"?"q":""}" data-go-per="${p.id}" id="pc-${p.id}">
-    <span class="code">${p.code}</span>
+  return `<button class="perCard ${p.grp!=="S"?"q":""}" data-go-per="${p.id}" id="pc-${p.id}">
+    <span class="code${p.grp==="E"?" ce":""}">${p.code}</span>
     <span class="nm">${p.name}</span>
     <span class="rg mono">Clases: ${fShort(p.s)} – ${fMid(p.f)}</span>
     <span class="meta"><span class="pill ${st.c}">${st.t}</span>${open?`<span class="pill st-now">${plural(open,"proceso abierto","procesos abiertos")}</span>`:""}</span>
@@ -632,6 +649,8 @@ function renderPerScreen(){
   $("perWho").textContent = S.role==="e"?"Ingresaste como estudiante":"Ingresaste como profesor";
   $("gridS").innerHTML = PER.filter(p=>p.grp==="S").map(perCard).join("");
   $("gridQ").innerHTML = PER.filter(p=>p.grp==="Q").map(perCard).join("");
+  $("gridE").innerHTML = PER.filter(p=>p.grp==="E").map(perCard).join("");
+  $("apHint").textContent = "Aplica para algunos programas de: "+Object.keys(APLICA_E).join(", ")+". El detalle de programas aparece dentro de cada calendario.";
 }
 
 /* Pantalla 3 */
@@ -640,7 +659,13 @@ function renderCal(){
   $("crRole").textContent=roleName(S.role);
   $("crPer").textContent=`${p.code} · ${p.name}`;
   $("quick").innerHTML = PER.map(x=>`<button class="qp" data-go-per="${x.id}" aria-current="${x.id===S.per}" title="${x.name}">${x.code}</button>`).join("");
-  renderHero(); renderForYou(); renderChips(); renderView();
+  renderHero(); renderForYou(); renderChips(); renderView(); renderAplica();
+}
+function renderAplica(){
+  const el=$("aplica"); if(per().grp!=="E"){ el.hidden=true; el.innerHTML=""; return; }
+  el.hidden=false;
+  el.innerHTML=`<h3>¿A quién aplica este calendario especial?</h3><p class="apSub">Programas de los Centros Tutoriales de Cundinamarca que siguen los periodos Q1E, Q2E y Q3E.</p>
+    <div class="apGrid">${Object.entries(APLICA_E).map(([ct,ps])=>`<div class="apCard"><b>${esc(ct)}</b><ul>${ps.map(([cod,n])=>`<li><span>${esc(n)}</span><small class="mono">${esc(cod)}</small></li>`).join("")}</ul></div>`).join("")}</div>`;
 }
 function renderHero(){
   const p=per(), it=k=>p.items.find(i=>i.k===k);
