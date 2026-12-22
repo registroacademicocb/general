@@ -207,6 +207,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .nxRange{font-size:12px;color:var(--muted)}
 .perCard .code.ce{font-size:26px;background:var(--navy);color:var(--yellow);border:5px solid var(--yellow)}
 .aplica h3{font-size:19px;font-weight:800}
+.apNote{margin:8px 0 10px;padding:10px 14px;background:var(--yellow-soft);border-left:5px solid var(--yellow);border-radius:8px;font-size:14px;line-height:1.45;color:var(--fg)}
 .apSub{margin:4px 0 12px;font-size:14px;color:var(--muted)}
 .apGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .apCard{border:1px solid var(--line);border-top:4px solid var(--yellow);border-radius:10px;padding:10px 12px}
@@ -650,7 +651,7 @@ function renderPerScreen(){
   $("gridS").innerHTML = PER.filter(p=>p.grp==="S").map(perCard).join("");
   $("gridQ").innerHTML = PER.filter(p=>p.grp==="Q").map(perCard).join("");
   $("gridE").innerHTML = PER.filter(p=>p.grp==="E").map(perCard).join("");
-  $("apHint").textContent = "Aplica para algunos programas de: "+Object.keys(APLICA_E).join(", ")+". El detalle de programas aparece dentro de cada calendario.";
+  $("apHint").textContent = "Solo para estudiantes nuevos (primer semestre) de algunos programas de: "+Object.keys(APLICA_E).join(", ")+". Quien ingresa por un calendario especial sigue en los calendarios especiales 2027 en sus periodos posteriores. El detalle de programas aparece dentro de cada calendario.";
 }
 
 /* Pantalla 3 */
@@ -664,8 +665,8 @@ function renderCal(){
 function renderAplica(){
   const el=$("aplica"); if(per().grp!=="E"){ el.hidden=true; el.innerHTML=""; return; }
   el.hidden=false;
-  el.innerHTML=`<h3>¿A quién aplica este calendario especial?</h3><p class="apSub">Programas de los Centros Tutoriales de Cundinamarca que siguen los periodos Q1E, Q2E y Q3E.</p>
-    <div class="apGrid">${Object.entries(APLICA_E).map(([ct,ps])=>`<div class="apCard"><b>${esc(ct)}</b><ul>${ps.map(([cod,n])=>`<li><span>${esc(n)}</span><small class="mono">${esc(cod)}</small></li>`).join("")}</ul></div>`).join("")}</div>`;
+  el.innerHTML=`<h3>¿A quién aplica este calendario especial?</h3><p class="apNote"><b>Importante:</b> los calendarios especiales Q1E, Q2E y Q3E aplican únicamente para las cohortes de estudiantes nuevos (primer semestre) de los programas y Centros Tutoriales indicados. Si un estudiante nuevo ingresa por un calendario especial, sus periodos académicos posteriores se regirán por los calendarios académicos especiales de la vigencia 2027.</p><p class="apSub">Programas de los Centros Tutoriales de Cundinamarca que siguen los periodos Q1E, Q2E y Q3E.</p>
+    <div class="apGrid">${Object.entries(APLICA_E).map(([ct,ps])=>`<div class="apCard"><b>${esc(ct)}</b><ul>${ps.map(([cod,n])=>`<li><span>${esc(n)}</span></li>`).join("")}</ul></div>`).join("")}</div>`;
 }
 function renderHero(){
   const p=per(), it=k=>p.items.find(i=>i.k===k);
