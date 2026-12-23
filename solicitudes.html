@@ -400,7 +400,7 @@
               <button id="viewTableBtn" class="active">Listado</button>
               <button id="viewProgramaBtn">Por programa</button>
             </div>
-            <button class="btn-ghost" id="exportBtn">⬇ Exportar CSV (vencidas)</button>
+            <button class="btn-ghost" id="exportBtn">⬇ Exportar XLSX (vencidas)</button>
           </div>
         </div>
 
@@ -994,23 +994,66 @@ const EMBEDDED_DATA = [["CU ZIPAQUIRÁ","1069210","PINEDA GOMEZ","CRISTIAN CAMIL
     }).join('');
   }
 
-  /* ================= Exportar CSV ================= */
-  function exportCsv(){
+  /* ================= Exportar XLSX ================= */
+  // Generador XLSX mínimo (sin librerías): ZIP sin compresión + XML de hoja de cálculo.
+  const CRC_TABLE = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+  function crc32(bytes){ let c=0xFFFFFFFF; for(let i=0;i<bytes.length;i++) c = CRC_TABLE[(c^bytes[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+  function zipStore(files){
+    const enc = new TextEncoder(); const parts=[]; const central=[]; let offset=0;
+    const u16=v=>[v&255,(v>>>8)&255], u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+    files.forEach(f=>{
+      const name=enc.encode(f.name), data=enc.encode(f.data), crc=crc32(data);
+      const local=new Uint8Array([0x50,0x4b,3,4, ...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21), ...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)]);
+      parts.push(local,name,data);
+      central.push({name,crc,size:data.length,offset});
+      offset += local.length+name.length+data.length;
+    });
+    const cdStart=offset;
+    central.forEach(e=>{
+      const h=new Uint8Array([0x50,0x4b,1,2, ...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21), ...u32(e.crc),...u32(e.size),...u32(e.size),...u16(e.name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(e.offset)]);
+      parts.push(h,e.name); offset += h.length+e.name.length;
+    });
+    const end=new Uint8Array([0x50,0x4b,5,6, ...u16(0),...u16(0),...u16(central.length),...u16(central.length), ...u32(offset-cdStart),...u32(cdStart),...u16(0)]);
+    parts.push(end);
+    return new Blob(parts,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  }
+  function xmlEsc(v){ return String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,''); }
+  function colName(n){ let s=''; n++; while(n>0){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; }
+  function buildXlsx(headers, data, widths){
+    const cell=(v,ci,ri,style)=>{
+      const ref=colName(ci)+ri;
+      if(typeof v==='number' && isFinite(v)) return `<c r="${ref}"${style?` s="${style}"`:''}><v>${v}</v></c>`;
+      if(v===undefined||v===null||v==='') return `<c r="${ref}"${style?` s="${style}"`:''}/>`;
+      return `<c r="${ref}" t="inlineStr"${style?` s="${style}"`:''}><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+    };
+    let rowsXml = `<row r="1">${headers.map((h,ci)=>cell(h,ci,1,1)).join('')}</row>`;
+    data.forEach((row,ri)=>{ rowsXml += `<row r="${ri+2}">${row.map((v,ci)=>cell(v,ci,ri+2,0)).join('')}</row>`; });
+    const cols = `<cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`;
+    const lastRef = colName(headers.length-1)+(data.length+1);
+    const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols}<sheetData>${rowsXml}</sheetData><autoFilter ref="A1:${lastRef}"/></worksheet>`;
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF123F94"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    return zipStore([
+      {name:'[Content_Types].xml', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
+      {name:'_rels/.rels', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+      {name:'xl/workbook.xml', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Vencidas" sheetId="1" r:id="rId1"/></sheets></workbook>`},
+      {name:'xl/_rels/workbook.xml.rels', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+      {name:'xl/styles.xml', data:styles},
+      {name:'xl/worksheets/sheet1.xml', data:sheet}
+    ]);
+  }
+  function exportXlsx(){
     const rows = getFilteredComputed().filter(({c})=>c.semaforo==='red');
     if(!rows.length){ alert('No hay solicitudes vencidas en la vista actual para exportar.'); return; }
     const headers = ['ID_ESTUDIANTE','NOMBRES','APELLIDOS','SEDE','PROGRAMA','TIPO_SOLICITUD','ESTADO','FECHA_RECEPCION','DIAS_HABILES_TRANSCURRIDOS','SLA_DIAS','ESTATUS'];
-    const lines = [headers.join(';')];
-    rows.forEach(({r,c})=>{
-      lines.push([
-        r.idEstudiante, r.nombres, r.apellidos, r.sede, (r.nombrePrograma||r.programa),
-        r.tipoSolicitud, r.estado, fmtDate(r.fechaRecepcion), c.diasTranscurridos, c.sla, c.label
-      ].map(v=>`"${String(v===undefined||v===null?'':v).replace(/"/g,'""')}"`).join(';'));
-    });
-    const blob = new Blob(["\ufeff"+lines.join('\n')], {type:'text/csv;charset=utf-8;'});
+    const data = rows.map(({r,c})=>[
+      r.idEstudiante, r.nombres, r.apellidos, r.sede, (r.nombrePrograma||r.programa),
+      r.tipoSolicitud, r.estado, fmtDate(r.fechaRecepcion), c.diasTranscurridos, c.sla, c.label
+    ]);
+    const blob = buildXlsx(headers, data, [16,24,26,18,40,48,10,18,16,10,22]);
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `solicitudes_vencidas_${new Date().toISOString().slice(0,10)}.csv`;
+    a.download = `solicitudes_vencidas_${new Date().toISOString().slice(0,10)}.xlsx`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1049,7 +1092,7 @@ const EMBEDDED_DATA = [["CU ZIPAQUIRÁ","1069210","PINEDA GOMEZ","CRISTIAN CAMIL
   });
   document.getElementById('prevPage').addEventListener('click', ()=>{ if(page>1){page--; render();} });
   document.getElementById('nextPage').addEventListener('click', ()=>{ page++; render(); });
-  document.getElementById('exportBtn').addEventListener('click', exportCsv);
+  document.getElementById('exportBtn').addEventListener('click', exportXlsx);
 
   document.querySelectorAll('#trendToggle button').forEach(btn=>{
     btn.addEventListener('click', ()=>{
