@@ -577,7 +577,9 @@ const EMBEDDED_DATA = [["CT VILLETA","772906","MENDIGAÑA JIMENEZ","YENNIFER CAT
     const sla = SLA_MAP[r.tipoSolicitud] !== undefined ? SLA_MAP[r.tipoSolicitud] : SLA_FALLBACK_DIAS;
     // Excepción: en Certificación de contenidos programáticos, el estado AC se considera abierto.
     const acAbierto = r.estado==='AC' && /contenidos program/i.test(r.tipoSolicitud);
-    const isTerminal = TERMINAL_STATES.includes(r.estado) && !acAbierto;
+    // Excepción: en Cancelación de periodo, el estado AP se considera cerrado.
+    const apCerrado = r.estado==='AP' && /cancelaci[oó]n de periodo/i.test(r.tipoSolicitud);
+    const isTerminal = (TERMINAL_STATES.includes(r.estado) && !acAbierto) || apCerrado;
     const today = new Date();
 
     let semaforo, diasTranscurridos, label, sublabel, ratio = null;
