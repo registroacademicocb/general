@@ -577,8 +577,8 @@ const EMBEDDED_DATA = [["CU ZIPAQUIRÁ","1069210","PINEDA GOMEZ","CRISTIAN CAMIL
     const sla = SLA_MAP[r.tipoSolicitud] !== undefined ? SLA_MAP[r.tipoSolicitud] : SLA_FALLBACK_DIAS;
     // Excepción: en Certificación de contenidos programáticos, el estado AC se considera abierto.
     const acAbierto = r.estado==='AC' && /contenidos program/i.test(r.tipoSolicitud);
-    // Excepción: en Cancelación de periodo, el estado AP se considera cerrado.
-    const apCerrado = r.estado==='AP' && /cancelaci[oó]n de periodo/i.test(r.tipoSolicitud);
+    // Regla: el estado AP se considera cerrado en todos los tipos, excepto en Reconocimiento Aprendizaje Previos (RAP), donde es abierto.
+    const apCerrado = r.estado==='AP' && !/reconocimiento aprendizaje/i.test(r.tipoSolicitud);
     const isTerminal = (TERMINAL_STATES.includes(r.estado) && !acAbierto) || apCerrado;
     const today = new Date();
 
