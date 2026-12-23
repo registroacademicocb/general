@@ -400,7 +400,7 @@
               <button id="viewTableBtn" class="active">Listado</button>
               <button id="viewProgramaBtn">Por programa</button>
             </div>
-            <button class="btn-ghost" id="exportBtn">⬇ Exportar XLSX (vencidas)</button>
+            <button class="btn-ghost" id="exportBtn">⬇ Exportar XLSX</button>
           </div>
         </div>
 
@@ -1035,25 +1035,25 @@ const EMBEDDED_DATA = [["CU ZIPAQUIRÁ","1069210","PINEDA GOMEZ","CRISTIAN CAMIL
     return zipStore([
       {name:'[Content_Types].xml', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
       {name:'_rels/.rels', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
-      {name:'xl/workbook.xml', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Vencidas" sheetId="1" r:id="rId1"/></sheets></workbook>`},
+      {name:'xl/workbook.xml', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Solicitudes" sheetId="1" r:id="rId1"/></sheets></workbook>`},
       {name:'xl/_rels/workbook.xml.rels', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
       {name:'xl/styles.xml', data:styles},
       {name:'xl/worksheets/sheet1.xml', data:sheet}
     ]);
   }
   function exportXlsx(){
-    const rows = getFilteredComputed().filter(({c})=>c.semaforo==='red');
-    if(!rows.length){ alert('No hay solicitudes vencidas en la vista actual para exportar.'); return; }
-    const headers = ['ID_ESTUDIANTE','NOMBRES','APELLIDOS','SEDE','PROGRAMA','TIPO_SOLICITUD','ESTADO','FECHA_RECEPCION','DIAS_HABILES_TRANSCURRIDOS','SLA_DIAS','ESTATUS'];
+    const rows = sortRows(getFilteredComputed());
+    if(!rows.length){ alert('No hay solicitudes en la vista actual para exportar.'); return; }
+    const headers = ['ID_ESTUDIANTE','NOMBRES','APELLIDOS','SEDE','PROGRAMA','TIPO_SOLICITUD','ESTADO','FECHA_RECEPCION','FECHA_RESPUESTA','DIAS_HABILES_TRANSCURRIDOS','SLA_DIAS','ESTATUS'];
     const data = rows.map(({r,c})=>[
       r.idEstudiante, r.nombres, r.apellidos, r.sede, (r.nombrePrograma||r.programa),
-      r.tipoSolicitud, r.estado, fmtDate(r.fechaRecepcion), c.diasTranscurridos, c.sla, c.label
+      r.tipoSolicitud, r.estado, fmtDate(r.fechaRecepcion), r.fechaRespuesta ? fmtDate(r.fechaRespuesta) : '', c.diasTranscurridos, c.sla, c.label
     ]);
-    const blob = buildXlsx(headers, data, [16,24,26,18,40,48,10,18,16,10,22]);
+    const blob = buildXlsx(headers, data, [16,24,26,18,40,48,10,18,18,16,10,24]);
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `solicitudes_vencidas_${new Date().toISOString().slice(0,10)}.xlsx`;
+    a.download = `solicitudes_${new Date().toISOString().slice(0,10)}.xlsx`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
