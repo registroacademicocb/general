@@ -544,7 +544,7 @@ const EMBEDDED_DATA = [["CU ZIPAQUIRÁ","1069210","PINEDA GOMEZ","CRISTIAN CAMIL
   function loadEmbedded(){
     RAW = EMBEDDED_DATA.map(rec=>({
       sede: rec[0]||"",
-      idEstudiante: rec[1]||"",
+      idEstudiante: String(rec[1]||"").replace(/\D/g,"").padStart(9,"0").replace(/^0{9}$/,""),
       apellidos: rec[2]||"",
       nombres: rec[3]||"",
       periodo: rec[4]||"",
